@@ -1,0 +1,217 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">C</div>
+      <div><strong>Chubb Claims</strong><span>Operations Console</span></div>
+    </div>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#submit">Submit claim</a>
+      <a href="#queue">Claims queue</a>
+      <a href="#actions">Staff actions</a>
+      <a href="#exposure">Exposure</a>
+    </nav>
+    <div class="sidebar-links">
+      <a href="http://localhost:8080/swagger-ui/index.html" target="_blank">Open Swagger</a>
+      <a href="http://localhost:8080/h2-console" target="_blank">Open H2 Console</a>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar" id="overview">
+      <div>
+        <p class="eyebrow">Claims management</p>
+        <h1>Claims Operations Dashboard</h1>
+        <p>Submit, review, track, and settle claims from one screen.</p>
+      </div>
+      <div class="live-pill"><span></span> API connected</div>
+    </header>
+
+    <section class="feedback" *ngIf="message || error">
+      <div class="success" *ngIf="message">{{ message }}</div>
+      <div class="error" *ngIf="error">{{ error }}</div>
+    </section>
+
+    <section class="grid two-columns">
+      <article class="card" id="submit">
+        <div class="card-heading">
+          <div><p class="eyebrow">Claimant</p><h2>Submit a new claim</h2></div>
+          <span class="step">1</span>
+        </div>
+        <form (ngSubmit)="submitClaim()" #claimFormRef="ngForm">
+          <div class="form-grid">
+            <label>Market
+              <select [(ngModel)]="claimForm.market" name="market" required>
+                <option *ngFor="let market of markets" [value]="market">{{ market }}</option>
+              </select>
+            </label>
+            <label>Policy type
+              <select [(ngModel)]="claimForm.policyType" name="policyType" required>
+                <option value="MOTOR">MOTOR</option>
+                <option value="PROPERTY">PROPERTY</option>
+              </select>
+            </label>
+            <label>Claimant name
+              <input [(ngModel)]="claimForm.claimantName" name="claimantName" required>
+            </label>
+            <label>Email
+              <input [(ngModel)]="claimForm.claimantEmail" name="claimantEmail" type="email" required>
+            </label>
+            <label>Incident date
+              <input [(ngModel)]="claimForm.incidentDate" name="incidentDate" type="date" required>
+            </label>
+            <label>Estimated amount
+              <input [(ngModel)]="claimForm.estimatedAmount" name="estimatedAmount" type="number" min="0.01" required>
+            </label>
+            <label class="full">Description
+              <textarea [(ngModel)]="claimForm.description" name="description" required></textarea>
+            </label>
+          </div>
+          <button class="primary" type="submit" [disabled]="claimFormRef.invalid || loading">Submit claim</button>
+        </form>
+        <div class="claim-number-result" *ngIf="submittedClaimNumber">
+          <span>Claim number</span>
+          <strong>{{ submittedClaimNumber }}</strong>
+          <button type="button" class="secondary" (click)="copyClaimNumber()">Copy</button>
+        </div>
+      </article>
+
+      <article class="card" id="track">
+        <div class="card-heading">
+          <div><p class="eyebrow">Claimant / Staff</p><h2>Track a claim</h2></div>
+          <span class="step">2</span>
+        </div>
+        <div class="lookup">
+          <input [(ngModel)]="claimNumber" name="claimNumber" placeholder="Enter claim number">
+          <button class="secondary" (click)="trackClaim()">Load claim</button>
+        </div>
+        <div class="claim-summary" *ngIf="selectedClaim">
+          <div class="summary-title">
+            <div><span class="muted">Claim number</span><strong>{{ selectedClaim.claimNumber }}</strong></div>
+            <span class="status" [ngClass]="statusClass(selectedClaim.status)">{{ selectedClaim.status }}</span>
+          </div>
+          <dl>
+            <div><dt>Market</dt><dd>{{ selectedClaim.market }}</dd></div>
+            <div><dt>Policy</dt><dd>{{ selectedClaim.policyType }}</dd></div>
+            <div><dt>Claimant</dt><dd>{{ selectedClaim.claimantName }}</dd></div>
+            <div><dt>Estimated</dt><dd>{{ selectedClaim.estimatedAmount | currency:'USD':'symbol':'1.2-2' }}</dd></div>
+            <div><dt>Officer</dt><dd>{{ selectedClaim.assignedOfficerId || 'Unassigned' }}</dd></div>
+            <div><dt>Version</dt><dd>{{ selectedClaim.version }}</dd></div>
+          </dl>
+        </div>
+      </article>
+    </section>
+
+    <section class="card" id="queue">
+      <div class="card-heading">
+        <div><p class="eyebrow">Claims staff</p><h2>Claims queue</h2></div>
+        <button class="secondary" (click)="loadQueue()">Refresh</button>
+      </div>
+      <div class="filters">
+        <label>Market
+          <select [(ngModel)]="queueMarket" name="queueMarket">
+            <option value="">All</option>
+            <option *ngFor="let market of markets" [value]="market">{{ market }}</option>
+          </select>
+        </label>
+        <label>Status
+          <select [(ngModel)]="queueStatus" name="queueStatus">
+            <option value="">All</option>
+            <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+          </select>
+        </label>
+        <label>Officer<input [(ngModel)]="queueOfficer" name="queueOfficer" placeholder="officer-1"></label>
+        <button class="secondary" (click)="loadQueue()">Apply filters</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Claim</th><th>Market</th><th>Policy</th><th>Claimant</th><th>Amount</th><th>Status</th><th>Officer</th><th>Version</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let claim of queue" (click)="selectClaim(claim)">
+              <td><strong>{{ claim.claimNumber }}</strong></td>
+              <td>{{ claim.market }}</td><td>{{ claim.policyType }}</td><td>{{ claim.claimantName }}</td>
+              <td>{{ claim.estimatedAmount | currency:'USD':'symbol':'1.2-2' }}</td>
+              <td><span class="status" [ngClass]="statusClass(claim.status)">{{ claim.status }}</span></td>
+              <td>{{ claim.assignedOfficerId || '-' }}</td><td>{{ claim.version }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="empty" *ngIf="queue.length === 0">No claims match the filters.</p>
+      </div>
+    </section>
+
+    <section class="grid action-grid" id="actions">
+      <article class="card">
+        <div class="card-heading"><div><p class="eyebrow">Staff action</p><h2>Assign claim</h2></div><span class="step">3</span></div>
+        <label>Officer ID<input [(ngModel)]="officerId" name="assignOfficer"></label>
+        <label>Current version<input [(ngModel)]="version" name="version" type="number"></label>
+        <button class="primary" (click)="assignClaim()">Assign claim</button>
+        <p class="hint">Only SUBMITTED claims can be assigned.</p>
+      </article>
+      <article class="card">
+        <div class="card-heading"><div><p class="eyebrow">Staff action</p><h2>Request information</h2></div><span class="step">4</span></div>
+        <label>Question<textarea [(ngModel)]="question" name="question"></textarea></label>
+        <button class="primary" (click)="requestInfo()">Create request</button>
+        <p class="hint">Changes UNDER_REVIEW to AWAITING_INFO.</p>
+      </article>
+      <article class="card">
+        <div class="card-heading"><div><p class="eyebrow">Claimant action</p><h2>Answer request</h2></div><span class="step">5</span></div>
+        <label>Request ID<input [(ngModel)]="requestId" name="requestId" type="number"></label>
+        <label>Response<textarea [(ngModel)]="answer" name="answer"></textarea></label>
+        <button class="primary" (click)="answerInfo()">Submit answer</button>
+        <p class="hint">Returns the claim to UNDER_REVIEW after all answers.</p>
+      </article>
+      <article class="card">
+        <div class="card-heading"><div><p class="eyebrow">Staff action</p><h2>Settle or reject</h2></div><span class="step">6</span></div>
+        <label>Decision
+          <select [(ngModel)]="decision" name="decision">
+            <option value="SETTLE">SETTLE</option><option value="REJECT">REJECT</option>
+          </select>
+        </label>
+        <label *ngIf="decision === 'SETTLE'">Settled amount<input [(ngModel)]="settledAmount" name="settledAmount" type="number"></label>
+        <label>Notes<textarea [(ngModel)]="notes" name="notes"></textarea></label>
+        <button class="primary" (click)="decideClaim()">Make decision</button>
+        <p class="hint">Only UNDER_REVIEW claims can be decided.</p>
+      </article>
+    </section>
+
+    <section class="grid detail-grid" *ngIf="selectedClaim">
+      <article class="card">
+        <div class="card-heading"><div><p class="eyebrow">Audit trail</p><h2>Claim timeline</h2></div><span class="count">{{ selectedClaim.timeline.length }}</span></div>
+        <div class="timeline">
+          <div *ngFor="let item of selectedClaim.timeline">
+            <span class="timeline-dot"></span>
+            <div><strong>{{ item.eventType }}</strong><p>{{ item.detail }}</p><small>{{ item.actor }} · {{ item.createdAt | date:'medium' }}</small></div>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-heading"><div><p class="eyebrow">Clarification loop</p><h2>Pending questions</h2></div><span class="count">{{ selectedClaim.pendingQuestions.length }}</span></div>
+        <div class="question" *ngFor="let request of selectedClaim.pendingQuestions">
+          <strong>#{{ request.id }} · {{ request.status }}</strong><p>{{ request.question }}</p><small>{{ request.createdAt | date:'medium' }}</small>
+        </div>
+        <p class="empty" *ngIf="selectedClaim.pendingQuestions.length === 0">No pending questions.</p>
+      </article>
+    </section>
+
+    <section class="card" id="exposure">
+      <div class="card-heading"><div><p class="eyebrow">Manager view</p><h2>Market exposure and workload</h2></div><button class="secondary" (click)="loadExposure()">Refresh</button></div>
+      <div class="exposure-grid" *ngIf="exposure">
+        <article *ngFor="let market of exposure.markets">
+          <div class="market-title"><strong>{{ market.market }}</strong><span>{{ market.submittedCount + market.inReviewCount + market.awaitingInfoCount }} active</span></div>
+          <div class="workload">
+            <span>Submitted <b>{{ market.submittedCount }}</b></span>
+            <span>In review <b>{{ market.inReviewCount }}</b></span>
+            <span>Awaiting info <b>{{ market.awaitingInfoCount }}</b></span>
+          </div>
+          <div class="policy" *ngFor="let policy of market.policies">
+            <strong>{{ policy.policyType }}</strong>
+            <span>Open: {{ policy.openClaimsCount }}</span>
+            <span>Reserve: {{ policy.reserveAmount | currency:'USD':'symbol':'1.2-2' }}</span>
+            <span>Settled: {{ policy.settledAmount | currency:'USD':'symbol':'1.2-2' }}</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
