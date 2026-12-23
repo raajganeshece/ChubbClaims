@@ -128,10 +128,7 @@ export class AppComponent implements OnInit {
     this.api.requestInfo(this.claimNumber.trim(), this.officerId, this.question).subscribe({
       next: request => {
         this.requestId = request.id;
-        this.message = `Information request ${request.id} created.`;
-        this.loading = false;
-        this.trackClaim();
-        this.loadQueue();
+        this.refreshClaimState(`Information request ${request.id} created.`);
       },
       error: error => this.handleError(error)
     });
@@ -181,10 +178,7 @@ export class AppComponent implements OnInit {
       next: claim => {
         this.selectedClaim = claim;
         this.version = claim.version;
-        this.message = success;
-        this.loading = false;
-        this.loadQueue();
-        this.loadExposure();
+        this.refreshClaimState(success);
       },
       error: error => this.handleError(error)
     });
@@ -201,6 +195,22 @@ export class AppComponent implements OnInit {
       return false;
     }
     return true;
+  }
+
+  refreshClaimState(success: string): void {
+    this.clearFeedback();
+    this.loading = true;
+    this.api.getClaim(this.claimNumber.trim()).subscribe({
+      next: claim => {
+        this.selectedClaim = claim;
+        this.version = claim.version;
+        this.message = success;
+        this.loading = false;
+        this.loadQueue();
+        this.loadExposure();
+      },
+      error: error => this.handleError(error)
+    });
   }
 
   private handleError(error: unknown): void {

@@ -46,6 +46,7 @@ public class ClaimService {
 	@Transactional
 	public ClaimView submitClaim(ClaimSubmitRequest request) {
 		String claimNumber = "CHB-" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(Locale.ROOT);
+		//CHB-3553D3D35E
 		ClaimEntity claim = new ClaimEntity(claimNumber, request.market(), request.policyType(),
 				request.claimantName(), request.claimantEmail(), request.incidentDate(), request.estimatedAmount(),
 				request.description());
@@ -55,6 +56,7 @@ public class ClaimService {
 		exposure(claim.getMarket(), claim.getPolicyType()).addReserve(claim.getEstimatedAmount());
 		exposureRepository.flush();
 		eventPublisher.publish(claimNumber, "CLAIM_SUBMITTED", "CLAIMANT", "Claim submitted");
+		//Future Kafka Integration
 		return toClaimView(claim);
 	}
 

@@ -129,6 +129,38 @@ tbody tr:hover { background: #f7faf8; }
 .action-grid .card button { margin-top: auto; }
 .hint { color: #74817b; font-size: 11px; margin: 0; }
 
+.live-state { margin-bottom: 20px; }
+.live-state-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.live-state-grid > div {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid #dde8e2;
+  border-radius: 10px;
+  background: #f7faf8;
+}
+.live-state-grid span, .live-update span {
+  color: #74817b;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.live-state-grid strong { font-size: 14px; }
+.live-state-grid .status { justify-self: start; font-size: 10px; }
+.live-update {
+  margin-top: 12px;
+  padding: 14px;
+  border-left: 4px solid #148957;
+  background: #eff8f3;
+  border-radius: 8px;
+}
+.live-update strong { display: block; margin-top: 5px; }
+.live-update p { margin: 5px 0 0; color: #566760; }
+
 .timeline > div { display: grid; grid-template-columns: 20px 1fr; gap: 10px; padding-bottom: 18px; }
 .timeline-dot { width: 10px; height: 10px; border-radius: 50%; background: #28a86a; margin-top: 5px; box-shadow: 0 0 0 5px #e1f3e8; }
 .timeline p, .question p { margin: 4px 0; color: #566760; font-size: 13px; }
@@ -162,5 +194,6 @@ tbody tr:hover { background: #f7faf8; }
   .two-columns, .detail-grid, .action-grid, .exposure-grid { grid-template-columns: 1fr; }
   .filters { grid-template-columns: 1fr 1fr; }
   .form-grid { grid-template-columns: 1fr; }
+  .live-state-grid { grid-template-columns: 1fr 1fr; }
   .full { grid-column: auto; }
 }

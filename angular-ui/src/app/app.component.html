@@ -140,6 +140,38 @@
       </div>
     </section>
 
+    <section class="card live-state" id="live-state" *ngIf="selectedClaim">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">Backend state</p>
+          <h2>Live claim changes</h2>
+        </div>
+        <button class="secondary" (click)="refreshClaimState('Claim refreshed from the backend.')">
+          Refresh claim
+        </button>
+      </div>
+      <div class="live-state-grid">
+        <div><span>Claim number</span><strong>{{ selectedClaim.claimNumber }}</strong></div>
+        <div><span>Status</span><strong class="status" [ngClass]="statusClass(selectedClaim.status)">
+          {{ selectedClaim.status }}
+        </strong></div>
+        <div><span>Version</span><strong>{{ selectedClaim.version }}</strong></div>
+        <div><span>Assigned officer</span><strong>{{ selectedClaim.assignedOfficerId || 'Unassigned' }}</strong></div>
+        <div><span>Pending requests</span><strong>{{ selectedClaim.pendingQuestions.length }}</strong></div>
+        <div><span>Timeline events</span><strong>{{ selectedClaim.timeline.length }}</strong></div>
+      </div>
+      <div class="live-update" *ngIf="selectedClaim.timeline.length > 0">
+        <span>Latest backend event</span>
+        <strong>{{ selectedClaim.timeline[selectedClaim.timeline.length - 1].eventType }}</strong>
+        <p>{{ selectedClaim.timeline[selectedClaim.timeline.length - 1].detail }}</p>
+      </div>
+      <div class="live-update" *ngIf="selectedClaim.pendingQuestions.length > 0">
+        <span>Latest pending request</span>
+        <strong>#{{ selectedClaim.pendingQuestions[0].id }}</strong>
+        <p>{{ selectedClaim.pendingQuestions[0].question }}</p>
+      </div>
+    </section>
+
     <section class="grid action-grid" id="actions">
       <article class="card">
         <div class="card-heading"><div><p class="eyebrow">Staff action</p><h2>Assign claim</h2></div><span class="step">3</span></div>
