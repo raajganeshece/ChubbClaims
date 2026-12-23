@@ -36,7 +36,7 @@ public class ClaimController {
 	@PostMapping
 	public ResponseEntity<ClaimView> submit(@Valid @RequestBody ClaimSubmitRequest request) {
 		ClaimView claim = claimService.submitClaim(request);
-		return ResponseEntity.created(URI.create("/api/v1/claims/" + claim.claimNumber())).body(claim);
+		return ResponseEntity.ok(claim);
 	}
 
 	@GetMapping("/{claimNumber}")

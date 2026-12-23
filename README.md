@@ -175,7 +175,7 @@ Request body:
 
 Expected result:
 
-- HTTP `201 Created`
+- HTTP `200 OK`
 - A generated `claimNumber`, for example `CHB-ABC1234567`
 - Status `SUBMITTED`
 - A `CLAIM_SUBMITTED` timeline event
